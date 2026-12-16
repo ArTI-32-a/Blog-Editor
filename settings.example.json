@@ -1,0 +1,14 @@
+{
+  "project": "../blog",
+  "source": "",
+  "collection": "CTF",
+  "backup": true,
+  "auto_save": true,
+  "shortcuts": {},
+  "shortcut_blacklist": [
+    "Ctrl+Alt+P",
+    "Ctrl+Alt+Left",
+    "Ctrl+Alt+Right",
+    "Ctrl+Alt+L"
+  ]
+}

@@ -1,0 +1,55 @@
+# The portable app folder can also contain private files and old installations.
+# Only the project files below are public by default.
+/*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/settings.example.json
+!/LICENSE*
+!/.github/
+!/docs/
+!/src/
+!/tests/
+!/packaging/
+
+# Public project files
+/src/*
+!/src/*.py
+!/src/blog_preview.mjs
+!/src/engine/
+/src/engine/*
+!/src/engine/*.py
+/tests/*
+!/tests/__init__.py
+!/tests/gui_self_test.py
+!/tests/isolated_gui.py
+!/tests/test_preview_retry.mjs
+!/tests/test_*.py
+/packaging/*
+!/packaging/ArTIEditor.spec
+!/packaging/requirements.txt
+/docs/*
+!/docs/batch.md
+
+# Never include local state, user content, test output or build products.
+settings.json
+settings-invalid-*.json
+shortcuts.json
+.env
+.env.*
+_editor_backups/
+_Prepare/
+archive-*/
+维护日志/
+work/
+test-temp/
+.venv/
+__pycache__/
+.pytest_cache/
+build/
+dist/
+*.py[cod]
+*.exe
+*.log
+*.tmp
+*.bak
