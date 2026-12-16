@@ -112,6 +112,42 @@ def check_new_article(app, content, press):
         filedialog.asksaveasfilename, document_save.review = original_dialog, original_review
 
 
+def check_app_name(app):
+    """Renaming works even before a blog is selected."""
+    def controls():
+        app.settings_button.invoke()
+        app.update()
+        dialog = app.grab_current()
+        assert dialog.title() == app.app_name + ' 设置'
+
+        def children(root):
+            for widget in root.winfo_children():
+                yield widget
+                yield from children(widget)
+        buttons = {b.cget('text'): b for b in children(dialog) if isinstance(b, ttk.Button)}
+        name = next(w for w in children(buttons['恢复默认'].master) if isinstance(w, ttk.Entry))
+        assert buttons['保存'].winfo_ismapped()
+        return name, buttons
+
+    assert app.title() == 'Editor'
+    name, buttons = controls()
+    name.delete(0, 'end')
+    name.insert(0, '  同学笔记  ')
+    buttons['保存'].invoke()
+    assert app.title() == '同学笔记' and app.settings_button.cget('text') == '同学笔记 设置'
+    assert EditorSettings(app.settings.home).app_name == '同学笔记'
+    assert 'project' not in app.settings.data
+    name, buttons = controls()
+    buttons['恢复默认'].invoke()
+    assert name.get() == 'Editor'
+    buttons['取消'].invoke()
+    assert app.title() == '同学笔记'
+    name, buttons = controls()
+    name.delete(0, 'end')
+    buttons['保存'].invoke()
+    assert app.title() == 'Editor' and EditorSettings(app.settings.home).app_name == 'Editor'
+
+
 def run(Editor, REGIONS, UI_TASKS):
     app = Editor(visible=False)
 
@@ -145,6 +181,7 @@ def run(Editor, REGIONS, UI_TASKS):
             app.geometry('900x620+10000+10000')
             app.deiconify()
             app.update()
+            check_app_name(app)
             app.project.set(temp)
             assert app.open_editor_hint.get() == '(Ctrl + E)'
             press(app, '<Control-e>')
@@ -699,7 +736,7 @@ def run(Editor, REGIONS, UI_TASKS):
         import tempfile
         import traceback
         report = traceback.format_exc()
-        (Path(tempfile.gettempdir()) / 'ArTIEditor-gui-self-test.log').write_text(report, encoding='utf8')
+        (Path(tempfile.gettempdir()) / 'Editor-gui-self-test.log').write_text(report, encoding='utf8')
         if sys.stderr:
             print(report, file=sys.stderr)
         raise SystemExit(1)

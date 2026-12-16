@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from editor_settings import EditorSettings, resolve_path, source_for_project, valid_project
+from editor_settings import EditorSettings, display_name, resolve_path, source_for_project, valid_project
 
 
 class SettingsTests(unittest.TestCase):
@@ -22,9 +22,30 @@ class SettingsTests(unittest.TestCase):
         (self.blog / 'package.json').write_text('{}')
         self.path = self.home / 'settings.json'
 
+    def test_app_name_defaults_and_legacy_settings(self):
+        self.assertEqual(EditorSettings(self.home).app_name, 'Editor')
+        for value in ('', '   ', 'broken\nname', 'name\0', None, {}, 32, ['name']):
+            with self.subTest(value=value):
+                self.assertEqual(display_name(value), 'Editor')
+        self.path.write_text('{"shortcuts":{"save":"F9"}}', encoding='utf8')
+        settings = EditorSettings(self.home)
+        self.assertEqual(settings.app_name, 'Editor')
+        settings.save(app_name='我的笔记 & Blog')
+        current = EditorSettings(self.home)
+        self.assertEqual(current.app_name, '我的笔记 & Blog')
+        self.assertEqual(current.data['shortcuts'], {'save': 'F9'})
+
+    def test_name_from_json_does_not_affect_app_location(self):
+        self.path.write_text('{"app_name":"  作业本  ","project":"../博客 A"}', encoding='utf8')
+        settings = EditorSettings(self.home)
+        self.assertEqual(settings.app_name, '作业本')
+        self.assertEqual(settings.project, self.blog)
+        settings.save(backup=False)
+        self.assertEqual(EditorSettings(self.home).app_name, '作业本')
+
     def test_local_uses_executable_and_not_working_directory(self):
         with patch.object(sys, 'frozen', True, create=True), patch.object(
-                sys, 'executable', str(self.home / 'ArTIEditor.exe')), patch.dict(
+                sys, 'executable', str(self.home / 'Editor.exe')), patch.dict(
                 'os.environ', LOCALAPPDATA=str(self.base)):
             settings = EditorSettings.local()
         self.assertEqual(settings.path, self.path)

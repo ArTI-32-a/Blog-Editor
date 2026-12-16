@@ -1,4 +1,4 @@
-# ArTI Editor
+# Editor
 
 在 Windows 上直接编辑本地 Astro 博客里的 Markdown 文章。编辑器把正文和文章信息分开，支持多文档、公式与代码渲染、图片和附件管理、历史版本及本机预览。批处理工具可以整理导出的文章、生成目录和题目数据、切换文章发布状态。
 
@@ -6,9 +6,9 @@
 
 ## 开始使用
 
-如果已有 `ArTIEditor.exe`，把它放在可写目录中双击运行即可。如果拿到的是源码，见[开发与打包](#开发与打包)。
+如果已有 `Editor.exe`，把它放在可写目录中双击运行即可。如果拿到的是源码，见[开发与打包](#开发与打包)。
 
-1. 选择包含 `package.json` 和 `src/content` 的博客根目录。以后可从「Editor 设置」重新选择。
+1. 选择包含 `package.json` 和 `src/content` 的博客根目录。以后可从右上角的设置按钮重新选择。
 2. 按 **Ctrl+E** 打开文档，或按 **Ctrl+N** 在未命名标签页中开始写作。
 3. 按 **Ctrl+S** 保存。新文章第一次保存时，先在博客的 `src/content` 中选择目标位置，再按所在集合补齐并确认 YAML frontmatter。
 4. 需要一份独立副本时，点「另存为」或按 **Ctrl+Shift+S**。选择新文件名后继续编辑副本。
@@ -61,12 +61,11 @@ Windows 上优先使用独立的 Chrome 窗口，其次是 Edge。启动器退�
 
 预览模块会用到 `src/layouts/WPs/WPSlug.astro`、`src/components/WPs/Shared/Article/` 中的 `Hero.astro` 和 `DirJoiner.astro`，以及 `src/styles/global.css`。自定义站点需要相应调整 [blog_preview.mjs](src/blog_preview.mjs)。预览由本机服务提供，可再次点击「博客预览」关闭，不会构建或发布站点。
 
-预览窗口意外关闭时，可按时间查看 `%LOCALAPPDATA%\ArTIEditor\preview.log`。日志仅记录浏览器启动、页面连接和进程退出等事件，不写入文章正文或预览链接。
-
 ## 设置与迁移
 
 首次运行可直接在界面中配置，也可参考 [settings.example.json](settings.example.json)。关闭程序后再手动编辑 `settings.json`。若没有配置文件，程序会尝试读取旧版 `%LOCALAPPDATA%\ArTIEditor` 下的设置和快捷键。
 
+- 在右上角「Editor 设置」中修改「应用名称」，保存后立即更新主窗口和设置标题，下次打开预览时也会显示新名称。名称过长时按钮显示「应用设置」。清空或点「恢复默认」再保存，名称会变回 `Editor`。也可以在配置里写 `"app_name": "我的笔记"`。修改显示名称不会重命名 `Editor.exe`。
 - 可执行版把 `settings.json` 放在 exe 同目录，源码版放在仓库根目录。移动时一起复制程序与配置文件。
 - `project` 支持绝对路径和相对于配置文件的路径，例如 `../blog`。博客和 Editor 一起迁移时可保持相对位置。
 - `source` 为批处理的输入父目录，可留空。相对路径从博客根目录开始计算。`collection` 为 `CTF` 或 `DF`。
@@ -97,11 +96,11 @@ Windows 下可用独立隐藏桌面执行窗口自检。测试使用临时博客
 .\.venv\Scripts\python.exe tests/isolated_gui.py --timeout 120 -- .\.venv\Scripts\python.exe src/app.py --gui-self-test
 ```
 
-打包成单文件 `dist/ArTIEditor.exe`。打包配置包含拖放组件和预览脚本，Node.js 与博客依赖由本机提供。
+打包成单文件 `dist/Editor.exe`。打包配置包含拖放组件和预览脚本，Node.js 与博客依赖由本机提供。
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r packaging/requirements.txt
-.\.venv\Scripts\python.exe -m PyInstaller --noconfirm packaging/ArTIEditor.spec
+.\.venv\Scripts\python.exe -m PyInstaller --noconfirm packaging/Editor.spec
 ```
 
 | 路径 | 内容 |
@@ -113,4 +112,4 @@ Windows 下可用独立隐藏桌面执行窗口自检。测试使用临时博客
 | `tests/` | 单元测试和独立的窗口自检脚本 `gui_self_test.py` |
 | `packaging/` | PyInstaller 配置与构建依赖 |
 
-本仓库的 `.gitignore` 只放行源码、测试、文档和构建所需的项目文件，排除实际设置、历史、日志和本机构建产物。博客是单独的项目，请在博客自己的忽略规则中排除 `_editor_backups/`。
+[维护日志](维护日志/README.md) 中的 Markdown 随项目公开。个人设置、草稿、运行日志、调试截图、备份和本机构建产物不纳入 Git。博客是单独的项目，请在博客自己的忽略规则中排除 `_editor_backups/`。

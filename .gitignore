@@ -8,6 +8,7 @@
 !/LICENSE*
 !/.github/
 !/docs/
+!/维护日志/
 !/src/
 !/tests/
 !/packaging/
@@ -26,10 +27,12 @@
 !/tests/test_preview_retry.mjs
 !/tests/test_*.py
 /packaging/*
-!/packaging/ArTIEditor.spec
+!/packaging/Editor.spec
 !/packaging/requirements.txt
 /docs/*
 !/docs/batch.md
+/维护日志/*
+!/维护日志/*.md
 
 # Never include local state, user content, test output or build products.
 settings.json
@@ -40,7 +43,6 @@ shortcuts.json
 _editor_backups/
 _Prepare/
 archive-*/
-维护日志/
 work/
 test-temp/
 .venv/

@@ -5,6 +5,14 @@ from pathlib import Path
 import sys
 from tempfile import NamedTemporaryFile
 
+DEFAULT_APP_NAME = 'Editor'
+
+
+def display_name(value):
+    """Use a single printable line for both native and preview window titles."""
+    name = value.strip() if isinstance(value, str) else ''
+    return name if name and name.isprintable() else DEFAULT_APP_NAME
+
 
 def resolve_path(value, base):
     if not isinstance(value, str) or not value.strip() or '\0' in value:
@@ -87,6 +95,10 @@ class EditorSettings:
             self.problem = str(error)
 
     @property
+    def app_name(self):
+        return display_name(self.data.get('app_name'))
+
+    @property
     def project(self):
         return resolve_path(self.data.get('project'), self.home)
 
@@ -125,7 +137,7 @@ class EditorSettings:
             except FileNotFoundError:
                 current = None
             if current != self.snapshot:
-                raise ValueError('配置文件已在外部更改。请重启 Editor 读取新配置。')
+                raise ValueError('配置文件已在外部更改。请重启应用读取新配置。')
             if self.problem and current is not None:
                 # A malformed file is never silently destroyed by a later save.
                 with NamedTemporaryFile(dir=self.home, prefix='settings-invalid-',

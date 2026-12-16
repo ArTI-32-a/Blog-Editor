@@ -9,6 +9,8 @@ import { pathToFileURL } from 'node:url'
 import { createInterface } from 'node:readline'
 
 const root = process.cwd()
+const appName = (process.env.EDITOR_DISPLAY_NAME || 'Editor')
+    .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 const require = createRequire(path.join(root, 'package.json'))
 const moduleURL = name => pathToFileURL(require.resolve(name)).href
 const source = file => readFileSync(file, 'utf8')
@@ -258,7 +260,7 @@ function viewer() {
             failures++
             if (failures >= 2) {
                 message.textContent = failures < 8 ? '正在重新连接本地预览…' :
-                    '暂时无法更新，正在重试。若 Editor 已退出，可手动关闭此窗口。'
+                    '暂时无法更新，正在重试。若编辑器已退出，可手动关闭此窗口。'
             }
             setTimeout(poll, Math.min(1000, 150 * failures))
         }
@@ -329,7 +331,7 @@ const server = createServer((request, response) => {
         displayed = false
         const nonce = token()
         response.setHeader('Content-Security-Policy', `default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; script-src 'nonce-${nonce}'; connect-src 'self'; frame-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; font-src 'self' data:`)
-        return reply(200, `<!doctype html><html lang="zh"><meta charset="utf-8"><title>ArTI · 博客实时预览</title>
+        return reply(200, `<!doctype html><html lang="zh"><meta charset="utf-8"><title>${appName} · 博客实时预览</title>
 <style>body{margin:0;background:#1f1e33;color:#e8e2ff;font:16px "Microsoft YaHei UI",sans-serif}
 iframe{position:absolute;inset:0;border:0;width:100%;height:100%}output{position:fixed;z-index:2;left:16px;top:16px;right:16px;background:#24233eed;padding:14px;border-radius:8px}output:empty{display:none}</style>
 <body><output></output><script nonce="${nonce}">(${viewer.toString()})()</script></body></html>`, 'text/html')

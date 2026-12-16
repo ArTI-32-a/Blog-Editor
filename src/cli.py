@@ -7,7 +7,7 @@ from engine.tasks import TASKS, run_task
 
 
 def main():
-    parser = argparse.ArgumentParser(description='ArTI Python Editor')
+    parser = argparse.ArgumentParser(description='Editor')
     parser.add_argument('--project', default='.')
     parser.add_argument('--source', help='输入父目录，实际读取其 _Prepare 子目录；省略时交互询问')
     parser.add_argument('--collection', choices=['CTF', 'DF'], default='CTF')

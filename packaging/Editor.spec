@@ -26,7 +26,7 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='ArTIEditor',
+    name='Editor',
     console=False,
     upx=False,
 )

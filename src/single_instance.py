@@ -182,7 +182,7 @@ class SingleInstance:
                         return manager.desktop(self.hwnd)
                     except OSError:
                         time.sleep(.05)
-                raise OSError('无法获取当前虚拟桌面；已有 Editor 仍保留。')
+                raise OSError('无法获取当前虚拟桌面，原窗口仍保留。')
             finally:
                 show_window(self.hwnd, 0)
         finally:
@@ -215,12 +215,12 @@ class SingleInstance:
                 if send_message(existing, 0x4A, self.hwnd, c.addressof(packet), 2, 10000, c.byref(result)):
                     if result.value == 1:
                         if wait_event(event, 15000) != 0:
-                            raise OSError('已有 Editor 未能及时响应；没有创建第二个窗口。')
+                            raise OSError('已有窗口未能及时响应，没有创建第二个窗口。')
                         if get_prop(self.hwnd, self.name + '.Result') != 1:
-                            raise OSError('未能移动已有 Editor 窗口；原窗口和任务仍保留。')
+                            raise OSError('未能移动已有窗口，原窗口和任务仍保留。')
                         return
             time.sleep(0.05)
-        raise OSError('已有 Editor 正在启动或未响应，未创建第二个窗口。请稍后再试。')
+        raise OSError('应用正在启动或未响应，未创建第二个窗口。请稍后再试。')
 
     def bring_to_desktop(self, guid):
         app = self.app
@@ -308,7 +308,8 @@ def run_single_instance(editor_class):
         instance.attach(app)
         app.mainloop()
     except Exception as error:
-        message_box(None, str(error), 'ArTI Editor', 0x10)
+        from editor_settings import EditorSettings
+        message_box(None, str(error), EditorSettings.local().app_name, 0x10)
     finally:
         if instance:
             instance.close()

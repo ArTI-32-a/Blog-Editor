@@ -2,7 +2,7 @@
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-from editor_settings import resolve_path, source_for_project, valid_project
+from editor_settings import DEFAULT_APP_NAME, resolve_path, source_for_project, valid_project
 from editor_theme import MUTED
 
 
@@ -33,12 +33,13 @@ def show_settings(editor):
         return
     dialog = tk.Toplevel(editor)
     dialog.withdraw()
-    dialog.title('Editor 设置')
+    dialog.title(editor.app_name + ' 设置')
     dialog.transient(editor)
     dialog.resizable(True, False)
     body = ttk.Frame(dialog, padding=18)
     body.pack(fill='both', expand=True)
     body.columnconfigure(0, weight=1)
+    name = tk.StringVar(dialog, editor.app_name)
     project = tk.StringVar(dialog, editor.project.get())
     source = tk.StringVar(dialog, editor.source.get())
     collection = tk.StringVar(dialog, editor.collection.get())
@@ -68,27 +69,34 @@ def show_settings(editor):
 
     def apply(event=None):
         chosen = resolve_path(project.get(), home)
-        if not valid_project(chosen):
-            chosen = select_blog()
-            if not chosen:
+        changed_paths = (project.get(), source.get()) != (editor.project.get(), editor.source.get())
+        if changed_paths:
+            if not valid_project(chosen):
+                chosen = select_blog()
+                if not chosen:
+                    return
+            folder = source_for_project(source.get(), previous, chosen, previous_source)
+            if source.get().strip() and not folder:
+                messagebox.showwarning('输入目录无效', '请重新选择输入父目录或留空。', parent=dialog)
                 return
-        folder = source_for_project(source.get(), previous, chosen, previous_source)
-        if source.get().strip() and not folder:
-            messagebox.showwarning('输入目录无效', '请重新选择输入父目录或留空。', parent=dialog)
-            return
-        editor.set_project(chosen, folder)
+            editor.set_project(chosen, folder)
+        editor.set_app_name(name.get())
         editor.collection.set(collection.get())
         editor.backup.set(backup.get())
         editor.auto_save.set(drafts.get())
         dialog.destroy()
         editor.save_settings(explicit=True)
 
-    for row, title, value, action in (
-            (0, '博客根目录', project, select_blog),
-            (2, '输入父目录（可选，处理文章时读取其中的 _Prepare）', source, select_input)):
-        ttk.Label(body, text=title).grid(row=row, column=0, columnspan=2, sticky='w')
-        ttk.Entry(body, textvariable=value, width=48).grid(row=row+1, column=0, sticky='ew', pady=(5,14))
-        ttk.Button(body, text='浏览…', command=action).grid(row=row+1, column=1, padx=(8,0), pady=(5,14))
+    fields = ttk.Frame(body)
+    fields.grid(row=0, column=0, columnspan=2, sticky='ew')
+    fields.columnconfigure(0, weight=1)
+    for row, title, value, caption, action in (
+            (0, '应用名称', name, '恢复默认', lambda: name.set(DEFAULT_APP_NAME)),
+            (2, '博客根目录', project, '浏览…', select_blog),
+            (4, '输入父目录（可选，处理文章时读取其中的 _Prepare）', source, '浏览…', select_input)):
+        ttk.Label(fields, text=title).grid(row=row, column=0, columnspan=2, sticky='w')
+        ttk.Entry(fields, textvariable=value, width=48).grid(row=row+1, column=0, sticky='ew', pady=(4,10))
+        ttk.Button(fields, text=caption, command=action).grid(row=row+1, column=1, padx=(8,0), pady=(4,10))
     options = ttk.Frame(body)
     options.grid(row=4, column=0, columnspan=2, sticky='ew')
     ttk.Label(options, text='处理规则').pack(side='left', padx=(0,10))

@@ -13,7 +13,7 @@ from tkinter import filedialog, messagebox, scrolledtext, simpledialog, ttk
 from tkinter import font as tkfont
 from tkinterdnd2 import TkinterDnD, DND_FILES, COPY, REFUSE_DROP
 
-from editor_settings import EditorSettings, resolve_path, source_for_project, valid_project
+from editor_settings import EditorSettings, display_name, resolve_path, source_for_project, valid_project
 from settings_dialog import browse_project, show_settings
 from engine.core import read, split_document, AttachmentPrompt, BACK, Context, Cancelled, ArticlePrompt, DirectoryPrompt, contained_path
 import shortcuts
@@ -81,7 +81,7 @@ class Editor(TkinterDnD.Tk):
                     for name, options in layout]
         style.layout('TCheckbutton', large_indicator(style.layout('TCheckbutton')))
         style.configure('Treeview', rowheight=round(25 * self.ui_scale), indent=round(24 * self.ui_scale))
-        self.title('ArTI 博客编辑工具')
+        self.settings = settings or (EditorSettings.local() if visible else EditorSettings())
         width, height = self.position_window(self, round(1250*self.ui_scale), round(800*self.ui_scale))
         self.minsize(min(width, round(760*self.ui_scale)), min(height, round(500*self.ui_scale)))
         self.answers = queue.Queue()
@@ -108,7 +108,6 @@ class Editor(TkinterDnD.Tk):
         self.publish_dialog = None
         self.config_buttons = []
         self.task_buttons = {}
-        self.settings = settings or (EditorSettings.local() if visible else EditorSettings())
         self.blacklist = shortcuts.load_blacklist(self.settings.data)
         self.shortcut_keys = shortcuts.load_keys(self.settings.data, self.blacklist)
         self.open_editor_hint = tk.StringVar(self, value=shortcuts.opener_label(self.shortcut_keys))
@@ -143,7 +142,8 @@ class Editor(TkinterDnD.Tk):
         self.back_button.pack(side='left')
         self.breadcrumb = tk.StringVar(value='选择大类')
         ttk.Label(route, textvariable=self.breadcrumb, font=('Microsoft YaHei UI', 13)).pack(side='left', padx=15)
-        self.settings_button = ttk.Button(route, text='Editor 设置', command=lambda: show_settings(self))
+        self.settings_button = ttk.Button(route, command=lambda: show_settings(self))
+        self.set_app_name(self.settings.app_name)
         self.blacklist_button = ttk.Button(route, text='快捷键黑名单', command=lambda: show_blacklist(self))
         self.navigation = ttk.Frame(content, padding=(12, 0, 12, 6))
         self.navigation_buttons = []
@@ -1293,9 +1293,18 @@ class Editor(TkinterDnD.Tk):
         self.input.xview_moveto(1)
         self.input.focus_set()
 
+    def set_app_name(self, value):
+        self.app_name = display_name(value)
+        self.title(self.app_name)
+        caption = self.app_name + ' 设置'
+        # A long window title must not push navigation off the toolbar.
+        if tkfont.nametofont('TkDefaultFont').measure(caption) > round(150 * self.ui_scale):
+            caption = '应用设置'
+        self.settings_button.configure(text=caption)
+
     def initialize_project(self):
         if self.settings.problem:
-            messagebox.showwarning('无法读取 Editor 设置',
+            messagebox.showwarning('无法读取应用设置',
                 f'{self.settings.path}\n{self.settings.problem}\n\n重新保存时将先备份原配置。', parent=self)
         if self.require_project() and self.settings.original is None:
             self.save_settings()
@@ -1319,11 +1328,13 @@ class Editor(TkinterDnD.Tk):
 
     def save_settings(self, *, explicit=False):
         project = resolve_path(self.project.get(), self.settings.home)
-        if not valid_project(project):
+        paths = {}
+        if valid_project(project):
+            paths = self.settings.paths(project, self.source_for(project))
+        elif not explicit:
             return
-        source = self.source_for(project)
         try:
-            self.settings.save(**self.settings.paths(project, source),
+            self.settings.save(**paths, app_name=self.app_name,
                                collection=self.collection.get(), backup=self.backup.get(),
                                auto_save=self.auto_save.get(), shortcut_blacklist=list(self.blacklist),
                                shortcuts=self.shortcut_keys.copy())
@@ -1331,7 +1342,7 @@ class Editor(TkinterDnD.Tk):
         except (OSError, ValueError) as error:
             if explicit or self.settings_error != str(error):
                 self.settings_error = str(error)
-                hint = '\n\n请将 Editor 放在可写的文件夹中。' if isinstance(error, OSError) else ''
+                hint = '\n\n请将应用放在可写的文件夹中。' if isinstance(error, OSError) else ''
                 messagebox.showwarning('设置仅在本次运行生效',
                     f'无法保存 {self.settings.path}\n{error}{hint}', parent=self)
 

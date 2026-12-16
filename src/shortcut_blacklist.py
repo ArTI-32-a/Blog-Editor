@@ -17,7 +17,7 @@ def show_blacklist(editor):
 
     body = ttk.Frame(dialog, padding=18)
     body.pack(fill='both', expand=True)
-    ttk.Label(body, text='Editor 会放行名单中的快捷键，也不允许将它们分配给编辑功能。').pack(anchor='w')
+    ttk.Label(body, text='应用会放行名单中的快捷键，也不允许将它们分配给编辑功能。').pack(anchor='w')
     pane = ttk.Frame(body)
     pane.pack(fill='both', expand=True, pady=(12, 8))
     tree = ttk.Treeview(pane, columns=('binding',), selectmode='browse', height=7)

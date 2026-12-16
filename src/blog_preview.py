@@ -15,6 +15,7 @@ import tkinter as tk
 from tkinter import messagebox
 import webbrowser
 
+from editor_settings import DEFAULT_APP_NAME
 from engine.core import split_document
 
 
@@ -93,7 +94,7 @@ class ViewerSession:
         return 'error' if code else 'closed'
 
 
-def _launch(project):
+def _launch(project, app_name=DEFAULT_APP_NAME):
     node = shutil.which('node')
     if not node:
         raise ValueError('请先安装博客所需的 Node.js 22.12 或更新版本，再开启实时预览。')
@@ -101,8 +102,9 @@ def _launch(project):
         raise ValueError('此博客缺少 astro.config.mjs 或 Astro 依赖。请检查博客目录并安装项目依赖。')
     script = Path(__file__).resolve().with_suffix('.mjs')
     if not script.is_file():
-        raise ValueError('找不到预览模块 blog_preview.mjs，请检查 Editor 安装。')
+        raise ValueError('找不到预览模块 blog_preview.mjs，请检查应用安装。')
     return _spawn([node, str(script)], cwd=project, stdin=subprocess.PIPE,
+                  env={**os.environ, 'EDITOR_DISPLAY_NAME': app_name},
                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                   encoding='utf8', errors='replace',
                   creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
@@ -130,7 +132,7 @@ class Preview:
     def __init__(self, editor):
         self.editor = editor
         self.project = Path(editor.document_context.project).resolve()
-        self.node = _launch(self.project)
+        self.node = _launch(self.project, getattr(editor, 'app_name', DEFAULT_APP_NAME))
         self.inbox, self.outbox = queue.SimpleQueue(), queue.SimpleQueue()
         self.stopped = threading.Event()
         self.page_left = self.dismiss = False
